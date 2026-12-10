@@ -102,13 +102,15 @@ const complaintSchema = new mongoose.Schema(
     assignedDepartment: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Department",
-      default: null
+      default: null,
+      alias: "departmentId"
     },
 
     assignedOfficer: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      default: null
+      default: null,
+      alias: "assignedOfficerId"
     },
 
     // =========================
@@ -118,7 +120,14 @@ const complaintSchema = new mongoose.Schema(
     reportedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true
+      required: true,
+      alias: "citizenId"
+    },
+
+    wardId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Ward",
+      default: null
     },
 
     // =========================

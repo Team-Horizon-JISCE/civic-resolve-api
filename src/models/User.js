@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 
 const userSchema = new mongoose.Schema({
     name: {
@@ -20,27 +21,43 @@ const userSchema = new mongoose.Schema({
     password: {
         type: String,
         required: true,
-        select: false
+        select: false,
+        alias: "passwordHash"
     },
-    role:{
-         type: String,
+    role: {
+        type: String,
         enum: [
+            "CITIZEN",
+            "FIELD_OFFICER",
+            "WARD_ADMIN",
+            "SUPER_ADMIN",
             "citizen",
             "field_officer",
             "ward_admin",
             "super_admin"
         ],
-        default: "citizen",
+        set: value => typeof value === "string" ? value.toUpperCase() : value,
+        default: "CITIZEN",
         required: true
     },
     department: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Department",
+        default: null,
+        alias: "departmentId"
+    },
+    wardId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Ward",
         default: null
     },
     ward: {
         type: String,
         default: null
+    },
+    isVerified: {
+        type: Boolean,
+        default: false
     },
     isActive: {
       type: Boolean,
@@ -51,5 +68,14 @@ const userSchema = new mongoose.Schema({
         default: Date.now
     }
 });
+
+userSchema.pre("save", async function hashPassword() {
+    if (!this.isModified("password")) return;
+    this.password = await bcrypt.hash(this.password, 12);
+});
+
+userSchema.methods.comparePassword = function comparePassword(candidate) {
+    return bcrypt.compare(candidate, this.password);
+};
 
 module.exports = mongoose.model("User", userSchema);
