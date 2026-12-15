@@ -9,6 +9,12 @@ const departmentSchema = new mongoose.Schema(
       trim: true
     },
 
+    description: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+
     categories: [
       {
         type: String,
