@@ -40,9 +40,8 @@ function getAuthConfig() {
     throw new Error("COOKIE_SECURE must be true or false");
   }
 
-  const secure = secureValue
-    ? secureValue.toLowerCase() === "true"
-    : process.env.NODE_ENV === "production";
+  const secure = process.env.NODE_ENV === "production" ||
+    (secureValue ? secureValue.toLowerCase() === "true" : false);
   if (sameSite === "none" && !secure) {
     throw new Error("COOKIE_SECURE=true is required when COOKIE_SAME_SITE=none");
   }

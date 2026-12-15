@@ -46,6 +46,12 @@ const userSchema = new mongoose.Schema({
         default: null,
         alias: "departmentId"
     },
+    createdBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        default: null,
+        immutable: true
+    },
     wardId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Ward",

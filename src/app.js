@@ -3,7 +3,16 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const authRoutes = require("./routes/authRoutes");
+const complaintRoutes = require("./routes/complaintRoutes");
+const departmentRoutes = require("./routes/departmentRoutes");
+const wardRoutes = require("./routes/wardRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
+const analyticsRoutes = require("./routes/analyticsRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+const staffRoutes = require("./routes/staffRoutes");
+const slaRoutes = require("./routes/slaRoutes");
 const errorHandler = require("./middleware/errorHandler");
+const csrfProtection = require("./middleware/csrf");
 
 const app = express();
 const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
@@ -22,6 +31,7 @@ app.use(cors({
 }));
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
+app.use(csrfProtection);
 
 app.get("/health", (req, res) => {
   const connected = mongoose.connection.readyState === 1;
@@ -32,6 +42,14 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/complaints", complaintRoutes);
+app.use("/api/departments", departmentRoutes);
+app.use("/api/wards", wardRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/analytics", analyticsRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/staff", staffRoutes);
+app.use("/api/sla", slaRoutes);
 
 app.use((req, res) => {
   return res.status(404).json({ success: false, message: "Route not found" });

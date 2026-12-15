@@ -12,6 +12,12 @@ const complaintSchema = new mongoose.Schema(
       trim: true
     },
 
+    trackingId: {
+      type: String,
+      immutable: true,
+      trim: true
+    },
+
     description: {
       type: String,
       required: true,
@@ -139,6 +145,11 @@ const complaintSchema = new mongoose.Schema(
       default: null
     },
 
+    resolvedAt: {
+      type: Date,
+      default: null
+    },
+
     slaStatus: {
       type: String,
 
@@ -151,6 +162,32 @@ const complaintSchema = new mongoose.Schema(
 
       default: "within_sla"
     },
+
+    slaReminderSentAt: {
+      type: Date,
+      default: null
+    },
+
+    slaReminders: [
+      {
+        sentAt: {
+          type: Date,
+          required: true
+        },
+
+        deadlineAt: {
+          type: Date,
+          required: true
+        },
+
+        notifiedUsers: [
+          {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User"
+          }
+        ]
+      }
+    ],
 
     // =========================
     // ESCALATION
@@ -165,6 +202,32 @@ const complaintSchema = new mongoose.Schema(
       type: Date,
       default: null
     },
+
+    escalationHistory: [
+      {
+        level: {
+          type: Number,
+          required: true
+        },
+
+        escalatedAt: {
+          type: Date,
+          required: true
+        },
+
+        notifiedUsers: [
+          {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User"
+          }
+        ],
+
+        reason: {
+          type: String,
+          default: "SLA deadline exceeded"
+        }
+      }
+    ],
 
     // =========================
     // UPVOTES
@@ -232,6 +295,27 @@ const complaintSchema = new mongoose.Schema(
           type: String
         },
 
+        eventType: {
+          type: String,
+          enum: [
+            "submitted",
+            "department_assigned",
+            "assigned",
+            "status_changed",
+            "resolution_completed",
+            "resolution_proof_uploaded",
+            "citizen_rated",
+            "sla_warning",
+            "sla_escalation"
+          ],
+          default: "status_changed"
+        },
+
+        metadata: {
+          type: mongoose.Schema.Types.Mixed,
+          default: null
+        },
+
         changedAt: {
           type: Date,
           default: Date.now
@@ -262,6 +346,21 @@ const complaintSchema = new mongoose.Schema(
 
       uploadedAt: {
         type: Date,
+        default: null
+      },
+
+      publicId: {
+        type: String,
+        default: null
+      },
+
+      format: {
+        type: String,
+        default: null
+      },
+
+      bytes: {
+        type: Number,
         default: null
       }
     },
@@ -321,9 +420,25 @@ complaintSchema.index({
 });
 
 complaintSchema.index({
+  status: 1,
+  slaDeadline: 1
+});
+
+complaintSchema.index({
+  wardId: 1,
+  assignedDepartment: 1,
+  status: 1
+});
+
+complaintSchema.index({
   reportedBy: 1,
   createdAt: -1
 });
+
+complaintSchema.index(
+  { trackingId: 1 },
+  { unique: true, sparse: true }
+);
 
 
 module.exports = mongoose.model(

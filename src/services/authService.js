@@ -7,6 +7,7 @@ const { ROLES, createTokenPair, getAuthConfig, hashToken } = require("../config/
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^\+?[\d\s().-]{7,20}$/;
+const pendingRefreshes = new Map();
 
 function authError(statusCode, message, code) {
   const error = new Error(message);
@@ -164,7 +165,7 @@ async function logoutUser({ refreshToken, accessToken } = {}) {
   }
 }
 
-async function refreshAccessToken(refreshToken) {
+async function rotateRefreshToken(refreshToken) {
   if (typeof refreshToken !== "string" || !refreshToken) {
     throw authError(401, "Refresh token is required", "INVALID_REFRESH_TOKEN");
   }
@@ -218,6 +219,26 @@ async function refreshAccessToken(refreshToken) {
   }
 
   return { user: safeUser(user), ...tokens };
+}
+
+async function refreshAccessToken(refreshToken) {
+  if (typeof refreshToken !== "string" || !refreshToken) {
+    throw authError(401, "Refresh token is required", "INVALID_REFRESH_TOKEN");
+  }
+
+  const tokenHash = hashToken(refreshToken);
+  const pending = pendingRefreshes.get(tokenHash);
+  if (pending) return pending;
+
+  const rotation = rotateRefreshToken(refreshToken);
+  pendingRefreshes.set(tokenHash, rotation);
+  try {
+    return await rotation;
+  } finally {
+    if (pendingRefreshes.get(tokenHash) === rotation) {
+      pendingRefreshes.delete(tokenHash);
+    }
+  }
 }
 
 async function getCurrentUser(userId) {

@@ -25,6 +25,25 @@ const complaintHistorySchema = new mongoose.Schema({
     trim: true,
     default: ""
   },
+  eventType: {
+    type: String,
+    enum: [
+      "submitted",
+      "department_assigned",
+      "assigned",
+      "status_changed",
+      "resolution_completed",
+      "resolution_proof_uploaded",
+      "citizen_rated",
+      "sla_warning",
+      "sla_escalation"
+    ],
+    default: "status_changed"
+  },
+  metadata: {
+    type: mongoose.Schema.Types.Mixed,
+    default: undefined
+  },
   createdAt: {
     type: Date,
     default: Date.now
